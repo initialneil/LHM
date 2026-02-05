@@ -48,7 +48,7 @@ def load_model(ckpt_path, model_path, device=torch.device("cuda")):
     assert os.path.isfile(ckpt_path), f"{ckpt_path} not found"
 
     # Load weights
-    ckpt = torch.load(ckpt_path, map_location=device)
+    ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
 
     # Get arguments saved in the checkpoint to rebuild the model
     kwargs = {}
@@ -84,7 +84,7 @@ def forward_model(
 
     # Forward the model.
     with torch.no_grad():
-        with torch.cuda.amp.autocast(enabled=True):
+        with torch.amp.autocast("cuda", enabled=True):
             humans = model(
                 input_image,
                 is_training=False,

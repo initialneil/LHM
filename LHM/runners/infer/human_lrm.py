@@ -170,6 +170,11 @@ def infer_preprocess_image(
     """
 
     rgb = np.array(Image.open(rgb_path))
+    if rgb.shape[-1] == 4:
+        alpha = rgb[..., 3:] / 255.0
+        rgb = rgb[..., :3] * alpha + (1 - alpha) * 255
+        rgb = rgb.astype(np.uint8)
+
     rgb_raw = rgb.copy()
 
     bbox = get_bbox(mask)
@@ -516,6 +521,7 @@ class HumanLRMInferrer(Inferrer):
         dump_tmp_dir: str,  
         dump_mesh_dir: str,
         shape_param=None,
+        bg_color=1.0,
     ):
 
         source_size = self.cfg.source_size
@@ -623,6 +629,8 @@ class HumanLRMInferrer(Inferrer):
         dump_image_dir: str,
         dump_video_path: str,
         shape_param=None,
+        bg_color=1.0,
+        dump_render_dir=None,
     ):
 
         source_size = self.cfg.source_size
@@ -706,7 +714,7 @@ class HumanLRMInferrer(Inferrer):
                 motion_img_dir,
                 save_root=dump_tmp_dir,
                 fps=motion_video_read_fps,
-                bg_color=1.0,
+                bg_color=bg_color,
                 aspect_standard=aspect_standard,
                 enlarge_ratio=[1.0, 1, 0],
                 render_image_res=render_size,
@@ -790,9 +798,15 @@ class HumanLRMInferrer(Inferrer):
 
             comp_mask[comp_mask < 0.5] = 0.0
 
-            batch_rgb = comp_rgb * comp_mask + (1 - comp_mask) * 1
+            batch_rgb = comp_rgb * comp_mask + (1 - comp_mask) * bg_color
             batch_rgb = (batch_rgb.clamp(0,1) * 255).to(torch.uint8).detach().cpu().numpy()
             batch_list.append(batch_rgb)
+            
+            if dump_render_dir is not None:
+                os.makedirs(dump_render_dir, exist_ok=True)
+                for _idx, _img in enumerate(batch_rgb):
+                    _save_path = os.path.join(dump_render_dir, f"{batch_i + _idx:05d}.png")
+                    Image.fromarray(_img).save(_save_path)
 
             del res
             torch.cuda.empty_cache()

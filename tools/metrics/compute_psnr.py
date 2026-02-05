@@ -102,6 +102,7 @@ def psnr_compute(
     gt_imgs = get_image_paths_current_dir(input_data)
     result_imgs = get_image_paths_current_dir(os.path.join(results_data))
 
+
     if mask_data is not None:
         mask_imgs = get_image_paths_current_dir(mask_data)
     else:

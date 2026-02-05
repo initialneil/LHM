@@ -24,8 +24,8 @@ from torchmetrics.image.lpip import LearnedPerceptualImagePatchSimilarity
 from torchvision import transforms
 from tqdm import tqdm
 
-from openlrm.models.arcface_utils import ResNetArcFace
-from openlrm.utils.face_detector import FaceDetector
+from LHM.models.arcface_utils import ResNetArcFace
+from LHM.utils.face_detector import FaceDetector
 
 device = "cuda"
 model_path = "./pretrained_models/gagatracker/vgghead/vgg_heads_l.trcd"
@@ -72,6 +72,8 @@ def write_json(path, x):
 
 def crop_face_image(image_path):
     rgb = np.array(Image.open(image_path))
+    if rgb.ndim == 3 and rgb.shape[2] == 4:
+        rgb = rgb[:, :, :3]
     rgb = torch.from_numpy(rgb).permute(2, 0, 1)
     bbox = face_detector(rgb)
     head_rgb = rgb[:, int(bbox[1]) : int(bbox[3]), int(bbox[0]) : int(bbox[2])]

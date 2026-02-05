@@ -138,7 +138,7 @@ class PoseEstimator:
         img_tensor, annotation = self._preprocess(img_np)
         K = self.get_camera_parameters()
 
-        with torch.cuda.amp.autocast(enabled=True):
+        with torch.amp.autocast("cuda", enabled=True):
             target_human = self.mhmr_model(
                 img_tensor,
                 is_training=False,
@@ -152,6 +152,7 @@ class PoseEstimator:
             return SMPLXOutput(
                 beta=None,
                 is_full_body=False,
+                ratio=0.0,
                 msg=(
                     "more than one human detected"
                     if len(target_human) > 1
